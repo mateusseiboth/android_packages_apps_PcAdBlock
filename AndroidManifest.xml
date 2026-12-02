@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ad blocking: downloads the block lists the person added and builds the hosts file the system uses.
+     Runs as the system user (it writes /data/misc/pc-dnsfilter) and stays running (persistent), to update on
+     a schedule and to rebuild when the per-app rules file changes. It has no screen: Settings > Network &
+     internet > Ad blocking is its interface. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lineageos.pcadblock"
+    android:sharedUserId="android.uid.system">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <application
+        android:name=".AdBlockApp"
+        android:label="@string/app_name"
+        android:persistent="true"
+        android:directBootAware="true"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="true">
+
+        <!-- Updates the lists: once a day, and when "Update now" asks. -->
+        <service
+            android:name=".UpdateJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!-- Settings reads and changes everything here; only the system uid may call it. -->
+        <provider
+            android:name=".AdBlockProvider"
+            android:authorities="org.lineageos.pcadblock.state"
+            android:exported="true" />
+    </application>
+</manifest>

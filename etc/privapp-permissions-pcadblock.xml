@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PcAdBlock (system_ext priv-app) asks for no privileged permission: INTERNET, ACCESS_NETWORK_STATE and
+     RECEIVE_BOOT_COMPLETED are normal permissions, and it starts pc-adblock-apply through ctl.start (an
+     SELinux rule, not a permission). Nothing to list; the file keeps it on the same footing as the Pc apps. -->
+<permissions>
+    <privapp-permissions package="org.lineageos.pcadblock">
+    </privapp-permissions>
+</permissions>

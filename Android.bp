@@ -1,0 +1,43 @@
+// PcAdBlock: system-wide ad blocking from the block lists the person adds. It has no screen (Settings >
+// Network & internet > Ad blocking is its interface). It downloads the lists, builds a hosts file in
+// /data/misc/pc-dnsfilter, and pc-adblock-apply (daemon/) binds it over /system/etc/hosts.
+// Parsing, domain checks and the hosts file format live in core/ and are plain Kotlin.
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+java_library {
+    name: "PcAdBlockCore",
+    host_supported: true,
+    srcs: ["core/src/**/*.kt"],
+    sdk_version: "core_current",
+}
+
+android_app {
+    name: "PcAdBlock",
+    srcs: ["src/**/*.kt"],
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+    platform_apis: true,
+    certificate: "platform",
+    privileged: true,
+    system_ext_specific: true,
+    static_libs: [
+        "PcAdBlockCore",
+    ],
+    optimize: {
+        optimize: true,
+        shrink_resources: true,
+    },
+    required: [
+        "pc-adblock-apply",
+        "privapp-permissions-pcadblock.xml",
+    ],
+}
+
+prebuilt_etc {
+    name: "privapp-permissions-pcadblock.xml",
+    src: "etc/privapp-permissions-pcadblock.xml",
+    sub_dir: "permissions",
+    system_ext_specific: true,
+}
