@@ -1,0 +1,2 @@
+/(system_ext|system/system_ext)/bin/pc-adblock-apply    u:object_r:pc_adblock_apply_exec:s0
+/data/misc/pc-dnsfilter(/.*)?                           u:object_r:pc_dnsfilter_data_file:s0

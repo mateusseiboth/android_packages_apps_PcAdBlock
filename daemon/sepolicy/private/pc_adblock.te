@@ -1,0 +1,20 @@
+# pc-adblock-apply: binds /data/misc/pc-dnsfilter/hosts over /system/etc/hosts. Permissive like the rest of
+# the device for now, so it needs no allow rules yet.
+type pc_adblock_apply, domain, coredomain;
+type pc_adblock_apply_exec, system_file_type, exec_type, file_type;
+# The generated hosts file and the per-app rules: written by PcAdBlock and the network manager (system_app),
+# read by the resolver.
+type pc_dnsfilter_data_file, file_type, data_file_type, core_data_file_type;
+system_internal_prop(ctl_pc_adblock_apply_prop)
+init_daemon_domain(pc_adblock_apply)
+permissive pc_adblock_apply;
+
+allow system_app pc_dnsfilter_data_file:dir create_dir_perms;
+allow system_app pc_dnsfilter_data_file:file create_file_perms;
+set_prop(system_app, ctl_pc_adblock_apply_prop)
+# The resolver (in netd) reads the bound file as /system/etc/hosts.
+allow netd pc_dnsfilter_data_file:file r_file_perms;
+
+# TODO enforcing. mount(MS_BIND) and umount2 on /system/etc/hosts need cap_sys_admin and
+#   allow pc_adblock_apply system_file:file mounton; read of pc_dnsfilter_data_file; the bind must not
+#   change the file's label (netd reads it as pc_dnsfilter_data_file).

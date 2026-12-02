@@ -1,0 +1,11 @@
+# Ad blocking (PcAdBlock): at boot, bind the generated hosts file over /system/etc/hosts when ad blocking is
+# on; PcAdBlock starts the same service again (ctl.start) after every rebuild and when it is switched off.
+on post-fs-data
+    mkdir /data/misc/pc-dnsfilter 0775 system system
+    start pc_adblock_apply
+
+service pc_adblock_apply /system_ext/bin/pc-adblock-apply
+    user root
+    group root
+    oneshot
+    disabled

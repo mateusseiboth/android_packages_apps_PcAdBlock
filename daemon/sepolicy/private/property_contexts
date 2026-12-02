@@ -1,0 +1,2 @@
+ctl.start$pc_adblock_apply    u:object_r:ctl_pc_adblock_apply_prop:s0
+ctl.stop$pc_adblock_apply     u:object_r:ctl_pc_adblock_apply_prop:s0

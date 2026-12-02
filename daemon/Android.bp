@@ -1,0 +1,17 @@
+// pc-adblock-apply: the root init service that binds the hosts file (PcAdBlock).
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+cc_binary {
+    name: "pc-adblock-apply",
+    system_ext_specific: true,
+    srcs: ["pc-adblock-apply.c"],
+    c_std: "gnu11",
+    cflags: [
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+    ],
+    init_rc: ["pc-adblock-apply.rc"],
+}
