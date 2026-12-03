@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.os.FileObserver
 import android.os.Handler
 import android.os.Looper
+import android.os.Process
 import java.io.File
 import java.util.concurrent.TimeUnit
 
@@ -19,6 +20,9 @@ class AdBlockApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // The engine runs once, in the system user: another user's process cannot write the system folder
+        // and would schedule the update twice. Settings of every user reaches it through AdBlockProvider.
+        if (!Process.myUserHandle().isSystem) return
         store = AdBlockStore(this)
         engine = AdBlockEngine(store)
         File(AdBlockStore.SHARED_DIR).mkdirs()

@@ -25,10 +25,13 @@
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
 
-        <!-- Settings reads and changes everything here; only the system uid may call it. -->
+        <!-- Settings reads and changes everything here. One instance, in the system user's process
+             (singleUser), for Settings of every user: with a headless system user the person is user 10 or
+             later, and Settings there calls as that user's system uid. Only the system app may call it. -->
         <provider
             android:name=".AdBlockProvider"
             android:authorities="org.lineageos.pcadblock.state"
+            android:singleUser="true"
             android:exported="true" />
     </application>
 </manifest>

@@ -7,12 +7,13 @@ import android.net.Uri
 import android.os.Binder
 import android.os.Bundle
 import android.os.Process
+import android.os.UserHandle
 import org.lineageos.pcadblock.core.BlockConfig
 import org.lineageos.pcadblock.core.BlockList
 import org.lineageos.pcadblock.core.DomainName
 
 /**
- * Settings' view of ad blocking (same system uid; anyone else gets nothing). Every method answers with the
+ * Settings' view of ad blocking, for Settings of every user (the system app; anyone else gets nothing). Every method answers with the
  * state, so the page redraws from one call.
  *   get_state | set_enabled(enabled) | add_list(value) | remove_list(value) | set_list_enabled(value, enabled)
  *   update_now | add_allow(value) | remove_allow(value) | add_block(value) | remove_block(value)
@@ -37,7 +38,8 @@ class AdBlockProvider : ContentProvider() {
     private val downloads = setOf(METHOD_ADD_LIST, METHOD_SET_LIST_ENABLED, METHOD_SET_ENABLED)
 
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
-        if (Binder.getCallingUid() != Process.SYSTEM_UID) return null
+        // Settings of any user (user 10 calls as uid 1010000): the system app's app id, not its uid.
+        if (UserHandle.getAppId(Binder.getCallingUid()) != Process.SYSTEM_UID) return null
         val value = extras?.getString(KEY_VALUE).orEmpty()
         val on = extras?.getBoolean(KEY_ENABLED) ?: false
         changes[method]?.let { change ->
