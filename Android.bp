@@ -3,7 +3,14 @@
 // /data/misc/pc-dnsfilter, and pc-adblock-apply (daemon/) binds it over /system/etc/hosts.
 // Parsing, domain checks and the hosts file format live in core/ and are plain Kotlin.
 package {
-    default_applicable_licenses: ["Android-Apache-2.0"],
+    default_applicable_licenses: ["PcAdBlock_license"],
+}
+
+license {
+    name: "PcAdBlock_license",
+    visibility: [":__subpackages__"],
+    license_kinds: ["SPDX-license-identifier-GPL-3.0"],
+    license_text: ["LICENSE"],
 }
 
 java_library {
