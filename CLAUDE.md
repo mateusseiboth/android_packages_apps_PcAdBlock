@@ -1,12 +1,13 @@
 # PcAdBlock: notes for agents
 
 - No Android build here (`m`, `lunch`, soong, ninja): never, and never on the build machine. Check with
-  `tools/typecheck.sh` (`PCADBLOCK_JARS=<dir with framework.jar>`) and `make -C daemon test-build`. JVMs at
+  `tools/typecheck.sh` (`PCADBLOCK_JARS=<dir with framework.jar>`). JVMs at
   -Xmx1.5g or less.
 - The owner asked for no tests in this project. Keep the pure logic in `core/`.
 - Names start with an English verb or prefix. Tables over if/else (`ListParser.FORMATS`,
   `ConfigCodec.LINE_HANDLERS`, `AdBlockProvider.changes`).
-- Nothing under /system is written: the helper only bind-mounts. The shared directory is
+- Nothing under /system is written: init bind-mounts the hosts file (daemon/pc-adblock.rc), on the two properties
+  AdBlockEngine sets; only init may mount on /system files under SELinux. The shared directory is
   `/data/misc/pc-dnsfilter` (contract with the network manager: `app-rules.json`, README).
 - A bigger list must never be held in memory: stream it (`ListDownloader`, `HostsBuilder`).
 - UI text lives in Settings (branch `adblock-root`), not here.

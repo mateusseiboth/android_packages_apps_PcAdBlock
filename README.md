@@ -37,9 +37,11 @@ resolver). The options weighed:
 | A hook in DnsResolver | the same, plus fast lookups and per-app rules | a patch in a mainline module (a fork we cannot create here, signed APEX); a bug takes DNS down for everything |
 | A local DNS filter (VPN service) | the same | takes the device's one VPN slot, conflicts with the person's own VPN |
 
-Chosen: the hosts file. The helper `pc-adblock-apply` (root, started by init) binds
-`/data/misc/pc-dnsfilter/hosts` over `/system/etc/hosts` at boot and again after every rebuild; with the switch
-off it removes the bind, so the system file is back untouched. Nothing under `/system` is ever written.
+Chosen: the hosts file. init binds `/data/misc/pc-dnsfilter/hosts` over `/system/etc/hosts`
+(`daemon/pc-adblock.rc`) at boot and again after every rebuild; with the switch off it removes the bind, so the system
+file is back untouched. Nothing under `/system` is ever written. The app tells init through two properties:
+`persist.sys.pc.adblock.enabled` (1 or 0, kept across reboots) and `sys.pc.adblock.generation` (a new value after every
+rebuild). Only init may mount on /system files under SELinux enforcing, so there is no helper of our own.
 
 ### Not covered
 
@@ -86,11 +88,10 @@ path).
   `BlockStatus`/`StatusCodec`, `AppRules` (plain Kotlin).
 - `src/`: `AdBlockApp`, `AdBlockEngine`, `ListDownloader`, `HostsBuilder`, `AdBlockStore`, `UpdateJobService`,
   `AdBlockProvider` (the calls Settings makes; only the system uid is answered).
-- `daemon/`: `pc-adblock-apply.c`, `pc-adblock-apply.rc`, `sepolicy/private`.
+- `daemon/`: `pc-adblock.rc` (init's binds), `sepolicy/private`.
 
 ```
 tools/typecheck.sh          # PCADBLOCK_JARS=<dir with framework.jar>
-make -C daemon test-build
 ```
 
 ## Test in the VM

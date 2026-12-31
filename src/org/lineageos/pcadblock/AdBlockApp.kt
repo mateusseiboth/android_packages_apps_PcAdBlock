@@ -8,6 +8,7 @@ import android.os.FileObserver
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
+import android.os.SystemProperties
 import java.io.File
 import java.util.concurrent.TimeUnit
 
@@ -28,6 +29,9 @@ class AdBlockApp : Application() {
         File(AdBlockStore.SHARED_DIR).mkdirs()
         scheduleDailyUpdate()
         watchRules()
+        // Installs from before init did the bind have no switch property yet: one rebuild sets it, so the hosts
+        // file is bound again after that update without waiting for the daily one.
+        if (SystemProperties.get(AdBlockEngine.ENABLED_PROPERTY).isEmpty()) engine.requestRebuild()
     }
 
     private fun scheduleDailyUpdate() {

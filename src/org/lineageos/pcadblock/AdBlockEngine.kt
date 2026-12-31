@@ -7,8 +7,9 @@ import org.lineageos.pcadblock.core.BlockStatus
 import org.lineageos.pcadblock.core.ListState
 
 /**
- * The work, one job at a time on one thread: download the lists, build the hosts file, tell
- * pc-adblock-apply (a root init service) to bind it over /system/etc/hosts or to let go of it.
+ * The work, one job at a time on one thread: download the lists, build the hosts file, and tell init
+ * (daemon/pc-adblock.rc) to bind it over /system/etc/hosts or to let go of it: only init may mount on
+ * /system files under SELinux.
  */
 class AdBlockEngine(private val store: AdBlockStore) {
     private val worker = Executors.newSingleThreadExecutor { Thread(it, "pcadblock-worker") }
@@ -46,11 +47,15 @@ class AdBlockEngine(private val store: AdBlockStore) {
         val lists = config.lists.associate { it.url to (fresh[it.url] ?: old.lists[it.url] ?: ListState(0, "")) }
         val isFresh = fresh.isNotEmpty()
         store.writeStatus(BlockStatus(if (isFresh) System.currentTimeMillis() else old.lastUpdateMillis, count, lists))
-        store.setEnabledMarker(config.isEnabled && store.hostsFile.exists())
-        SystemProperties.set("ctl.start", APPLY_SERVICE)
+        val isBound = config.isEnabled && store.hostsFile.exists() && store.hostsFile.length() > 0
+        store.setEnabledMarker(isBound)
+        SystemProperties.set(ENABLED_PROPERTY, if (isBound) "1" else "0")
+        // A new value each rebuild: init binds the new file (a new inode) in place of the old one.
+        SystemProperties.set(GENERATION_PROPERTY, System.currentTimeMillis().toString())
     }
 
     companion object {
-        private const val APPLY_SERVICE = "pc_adblock_apply"
+        const val ENABLED_PROPERTY = "persist.sys.pc.adblock.enabled"
+        private const val GENERATION_PROPERTY = "sys.pc.adblock.generation"
     }
 }

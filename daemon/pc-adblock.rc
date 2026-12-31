@@ -1,0 +1,24 @@
+# Ad blocking (PcAdBlock): the generated hosts file bound over /system/etc/hosts while ad blocking is on. init does the
+# bind itself: only init may mount on /system files (system/sepolicy domain.te), so under SELinux enforcing no helper
+# can. PcAdBlock sets persist.sys.pc.adblock.enabled (on or off, kept across reboots, applied when init loads the
+# persist properties at boot) and a new sys.pc.adblock.generation after every rebuild (a new file is a new inode: the
+# old bind goes, the new file is bound). The binds are taken off three deep: a stack left by an earlier run goes too.
+on post-fs-data
+    mkdir /data/misc/pc-dnsfilter 0775 system system
+
+on property:persist.sys.pc.adblock.enabled=1
+    umount /system/etc/hosts
+    umount /system/etc/hosts
+    umount /system/etc/hosts
+    mount none /data/misc/pc-dnsfilter/hosts /system/etc/hosts bind
+
+on property:sys.pc.adblock.generation=* && property:persist.sys.pc.adblock.enabled=1
+    umount /system/etc/hosts
+    umount /system/etc/hosts
+    umount /system/etc/hosts
+    mount none /data/misc/pc-dnsfilter/hosts /system/etc/hosts bind
+
+on property:persist.sys.pc.adblock.enabled=0
+    umount /system/etc/hosts
+    umount /system/etc/hosts
+    umount /system/etc/hosts

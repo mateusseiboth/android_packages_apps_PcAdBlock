@@ -1,2 +1,2 @@
-ctl.start$pc_adblock_apply    u:object_r:ctl_pc_adblock_apply_prop:s0
-ctl.stop$pc_adblock_apply     u:object_r:ctl_pc_adblock_apply_prop:s0
+persist.sys.pc.adblock.enabled    u:object_r:pc_adblock_prop:s0 exact enum 0 1
+sys.pc.adblock.generation         u:object_r:pc_adblock_prop:s0 exact string
