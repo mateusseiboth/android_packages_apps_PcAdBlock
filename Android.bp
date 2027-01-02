@@ -1,6 +1,7 @@
 // PcAdBlock: system-wide ad blocking from the block lists the person adds. It has no screen (Settings >
 // Network & internet > Ad blocking is its interface). It downloads the lists, builds a hosts file in
-// /data/misc/pc-dnsfilter, and pc-adblock-apply (daemon/) binds it over /system/etc/hosts.
+// /data/misc/pc-dnsfilter, and pc-adblock-apply (daemon/) binds it over /system/etc/hosts. The network manager's host
+// names go into the same file, with ad blocking on or off.
 // Parsing, domain checks and the hosts file format live in core/ and are plain Kotlin.
 package {
     default_applicable_licenses: ["PcAdBlock_license"],
@@ -18,6 +19,19 @@ java_library {
     host_supported: true,
     srcs: ["core/src/**/*.kt"],
     sdk_version: "core_current",
+}
+
+// The core's host tests (core/run_tests.sh runs the same ones with the tree's Kotlin compiler).
+java_test_host {
+    name: "PcAdBlockCoreTests",
+    srcs: ["core/tests/**/*.kt"],
+    static_libs: [
+        "PcAdBlockCore",
+        "junit",
+    ],
+    test_options: {
+        unit_test: true,
+    },
 }
 
 android_app {

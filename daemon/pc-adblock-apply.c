@@ -1,7 +1,7 @@
 // pc-adblock-apply: binds the generated hosts file over /system/etc/hosts, or lets go of it.
 // The system resolver (netd, DnsResolver's getaddrinfo) reads /system/etc/hosts before it asks any DNS
 // server, so a name in the generated file never reaches the network, with Private DNS on or off.
-//   /data/misc/pc-dnsfilter/enabled holds 1 and /data/misc/pc-dnsfilter/hosts is not empty: bind it.
+//   /data/misc/pc-dnsfilter/enabled holds 1 (ad blocking on, or the network manager's host names) and /data/misc/pc-dnsfilter/hosts is not empty: bind it.
 //   Otherwise: the system's own file shows again.
 // Idempotent: it removes its own earlier bind first, so a new file (a new inode) is picked up.
 #include <errno.h>

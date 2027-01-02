@@ -8,7 +8,8 @@ import org.lineageos.pcadblock.core.ListState
 
 /**
  * The work, one job at a time on one thread: download the lists, build the hosts file, tell
- * pc-adblock-apply (a root init service) to bind it over /system/etc/hosts or to let go of it.
+ * pc-adblock-apply (a root init service) to bind it over /system/etc/hosts or to let go of it. The network
+ * manager's host names keep the file bound with ad blocking off too; with neither the system's file is back.
  */
 class AdBlockEngine(private val store: AdBlockStore) {
     private val worker = Executors.newSingleThreadExecutor { Thread(it, "pcadblock-worker") }
@@ -25,7 +26,7 @@ class AdBlockEngine(private val store: AdBlockStore) {
         try { update() } finally { isUpdating = false }
     }
 
-    /** Rebuilds from the lists already downloaded (an allow or block entry, the switch, the rules file). */
+    /** Rebuilds from the lists already downloaded (an allow or block entry, the switch, the rules or host names file). */
     fun requestRebuild() = worker.execute { rebuild(store.readConfig()) }
 
     private fun update() {
@@ -42,11 +43,13 @@ class AdBlockEngine(private val store: AdBlockStore) {
 
     private fun rebuild(config: BlockConfig, fresh: Map<String, ListState> = emptyMap()) {
         val old = store.readStatus()
-        val count = if (config.isEnabled) builder.build(config) else 0
+        val hostNames = store.readHostNames()
+        val isWanted = config.isEnabled || hostNames != null
+        val count = if (isWanted) builder.build(config, hostNames, config.isEnabled) else 0
         val lists = config.lists.associate { it.url to (fresh[it.url] ?: old.lists[it.url] ?: ListState(0, "")) }
         val isFresh = fresh.isNotEmpty()
         store.writeStatus(BlockStatus(if (isFresh) System.currentTimeMillis() else old.lastUpdateMillis, count, lists))
-        store.setEnabledMarker(config.isEnabled && store.hostsFile.exists())
+        store.setEnabledMarker(isWanted && store.hostsFile.exists())
         SystemProperties.set("ctl.start", APPLY_SERVICE)
     }
 
