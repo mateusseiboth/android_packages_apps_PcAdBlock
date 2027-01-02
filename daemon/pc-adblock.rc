@@ -1,4 +1,5 @@
-# Ad blocking (PcAdBlock): the generated hosts file bound over /system/etc/hosts while ad blocking is on. init does the
+# Ad blocking (PcAdBlock): the generated hosts file bound over /system/etc/hosts while ad blocking is on or the network
+# manager has host names (folded into the same file; the switch property then stays 1 with ad blocking off). init does the
 # bind itself: only init may mount on /system files (system/sepolicy domain.te), so under SELinux enforcing no helper
 # can. PcAdBlock sets persist.sys.pc.adblock.enabled (on or off, kept across reboots, applied when init loads the
 # persist properties at boot) and a new sys.pc.adblock.generation after every rebuild (a new file is a new inode: the

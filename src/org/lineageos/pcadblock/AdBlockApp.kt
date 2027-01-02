@@ -12,7 +12,7 @@ import android.os.SystemProperties
 import java.io.File
 import java.util.concurrent.TimeUnit
 
-/** Persistent: owns the engine, schedules the daily update and watches the per-app rules file. */
+/** Persistent: owns the engine, schedules the daily update and watches the network manager's files. */
 class AdBlockApp : Application() {
     lateinit var store: AdBlockStore
     lateinit var engine: AdBlockEngine
@@ -45,12 +45,13 @@ class AdBlockApp : Application() {
         scheduler.schedule(job)
     }
 
-    // The network manager writes app-rules.json (a temp file renamed over it, or written in place).
+    // The network manager writes app-rules.json and host-names (a temp file renamed over it, or written in
+    // place) and removes host-names when its list is empty.
     private fun watchRules() {
-        val mask = FileObserver.CLOSE_WRITE or FileObserver.MOVED_TO
+        val mask = FileObserver.CLOSE_WRITE or FileObserver.MOVED_TO or FileObserver.DELETE
         observer = object : FileObserver(File(AdBlockStore.SHARED_DIR), mask) {
             override fun onEvent(event: Int, path: String?) {
-                if (path != RULES_FILE) return
+                if (path !in WATCHED_FILES) return
                 handler.removeCallbacks(rebuild)
                 handler.postDelayed(rebuild, DEBOUNCE_MS)
             }
@@ -61,7 +62,7 @@ class AdBlockApp : Application() {
 
     companion object {
         const val JOB_DAILY = 1
-        private const val RULES_FILE = "app-rules.json"
+        private val WATCHED_FILES = setOf("app-rules.json", AdBlockStore.HOST_NAMES)
         private const val DEBOUNCE_MS = 2000L
     }
 }

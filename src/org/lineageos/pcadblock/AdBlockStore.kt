@@ -10,7 +10,7 @@ import org.lineageos.pcadblock.core.StatusCodec
 
 /**
  * Where everything lives. The system reads `hosts` and `enabled` from SHARED_DIR (pc-adblock-apply binds
- * the file over /system/etc/hosts); the config, the status and each list's names stay in the app's own files.
+ * the file over /system/etc/hosts), and the network manager writes `app-rules.json` and `host-names` there; the config, the status and each list's names stay in the app's own files.
  */
 class AdBlockStore(context: Context, val sharedDir: File = File(SHARED_DIR)) {
     private val home = context.filesDir
@@ -21,6 +21,9 @@ class AdBlockStore(context: Context, val sharedDir: File = File(SHARED_DIR)) {
     val hostsFile get() = File(sharedDir, "hosts")
     val enabledFile get() = File(sharedDir, "enabled")
     val appRulesFile get() = File(sharedDir, "app-rules.json")
+
+    /** The network manager's host names (a hosts file), absent when it has none. */
+    val hostNamesFile get() = File(sharedDir, HOST_NAMES)
 
     @Synchronized
     fun readConfig(): BlockConfig = runCatching { ConfigCodec.parse(configFile.readText()) }.getOrDefault(BlockConfig())
@@ -37,6 +40,8 @@ class AdBlockStore(context: Context, val sharedDir: File = File(SHARED_DIR)) {
 
     fun readAppRules(): String = runCatching { appRulesFile.readText() }.getOrDefault("")
 
+    fun readHostNames(): String? = runCatching { hostNamesFile.readText() }.getOrNull()?.takeIf { it.isNotBlank() }
+
     fun setEnabledMarker(isEnabled: Boolean) {
         if (isEnabled) enabledFile.writeText("1\n") else enabledFile.delete()
         enabledFile.setReadable(true, false)
@@ -47,5 +52,6 @@ class AdBlockStore(context: Context, val sharedDir: File = File(SHARED_DIR)) {
 
     companion object {
         const val SHARED_DIR = "/data/misc/pc-dnsfilter"
+        const val HOST_NAMES = "host-names"
     }
 }

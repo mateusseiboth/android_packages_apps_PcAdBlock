@@ -82,16 +82,28 @@ A hosts file does not know which app asks, so **only the rules with `uid` -1 tak
 Per-app domain blocking needs a hook in DnsResolver, which this component does not build (no second resolver
 path).
 
+## The host names file (for the network manager)
+
+`/data/misc/pc-dnsfilter/host-names`, written by the network manager's Host names page (a temp file renamed over it;
+removed when its list is empty), watched here like the rules file. It is a hosts file: the two stock lines, then
+`address<TAB>name` per entry. `/system/etc/hosts` can carry only one bind, so this component is the only one that binds
+it, and folds the host names in: they are the top of the hosts file, in place of the stock header, and their names are
+allowed, so a block list cannot also answer 0.0.0.0 for them. With ad blocking off and host names present, the hosts
+file is only those lines and stays bound; with neither, the system's own file is back. The resolver opens the file on
+every lookup, so a change counts from the next one, with no reboot.
+
 ## Files
 
 - `core/`: `ListParser`, `DomainName`, `LongHashSet`, `AllowRules`, `HostsWriter`, `BlockConfig`/`ConfigCodec`,
-  `BlockStatus`/`StatusCodec`, `AppRules` (plain Kotlin).
+  `BlockStatus`/`StatusCodec`, `AppRules`, `HostNameLines` (plain Kotlin; host tests of the host names part in
+  `core/tests`).
 - `src/`: `AdBlockApp`, `AdBlockEngine`, `ListDownloader`, `HostsBuilder`, `AdBlockStore`, `UpdateJobService`,
   `AdBlockProvider` (the calls Settings makes; only the system uid is answered).
 - `daemon/`: `pc-adblock.rc` (init's binds), `sepolicy/private`.
 
 ```
 tools/typecheck.sh          # PCADBLOCK_JARS=<dir with framework.jar>
+core/run_tests.sh           # ANDROID_BUILD_TOP=<tree> from a worktree
 ```
 
 ## Test in the VM
